@@ -83,6 +83,13 @@ def ensure_model(task: str = "chat", install: bool = False, yes: bool = False, s
     Never raises for 'nothing suitable': returns Endpoint(ok=False, reason=...) so callers can fall back."""
     from .pick import pick
     from .util import free_port, http_ok
+    # Invalid arguments are a caller error: raise before anything runs.
+    if not isinstance(task, str) or not task.strip() or len(task) > 40:
+        raise ValueError(f"invalid task {task!r}")
+    if isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535:
+        raise ValueError(f"invalid port {port!r}: expected a whole number from 0 to 65535")
+    if isinstance(budget_s, bool) or not isinstance(budget_s, (int, float)) or not 5 <= budget_s <= 3600:
+        raise ValueError(f"invalid budget_s {budget_s!r}: expected a number from 5 to 3600")
     try:
         res = pick(task, budget_s=budget_s, downloads=False)
     except Exception as e:  # noqa: BLE001
@@ -107,6 +114,11 @@ def ensure_model(task: str = "chat", install: bool = False, yes: bool = False, s
     port = port or free_port()
     cmd[cmd.index("--port") + 1] = str(port)
     flags = 0x08000000 if sys.platform == "win32" else 0
+    from .util import check_argv
+    try:
+        check_argv(cmd)
+    except ValueError as e:
+        return Endpoint(False, str(e), pick=win)
     proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
     base = f"http://127.0.0.1:{port}"
     t0 = time.time()

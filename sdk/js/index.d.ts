@@ -30,8 +30,11 @@ export interface Endpoint {
   stop(): Promise<void>;
 }
 
+/** Runs `homeplate <args> --json` without a shell. Throws TypeError unless args is an array of strings. */
 export function homeplate(args: string[], options?: { timeoutMs?: number }): Promise<any>;
+/** Throws TypeError before anything runs if task is not a lower-case task name or a number is out of range (top 1-10, budgetS 5-3600). */
 export function pickModel(options?: { task?: string; mode?: "scan" | "logic" | "check"; top?: number; budgetS?: number; timeoutMs?: number }): Promise<Pick>;
+/** Never throws for "nothing suitable" or "not installed"; throws TypeError only for invalid arguments (port 0-65535, budgetS 5-3600). */
 export function ensureModel(options?: { task?: string; install?: boolean; start?: boolean; port?: number; budgetS?: number; timeoutMs?: number }): Promise<Endpoint>;
 declare const _default: { homeplate: typeof homeplate; pickModel: typeof pickModel; ensureModel: typeof ensureModel };
 export default _default;

@@ -25,8 +25,14 @@ if (ep.ok) {
 ```
 
 `ensureModel` never throws for "nothing suitable" or "Home Plate not installed". It returns
-`{ ok: false, reason }` so your app can fall back to whatever it uses otherwise.
+`{ ok: false, reason }` so your app can fall back to whatever it uses otherwise. It does throw a
+`TypeError` for invalid arguments, before anything runs: the task must be a lower-case task name
+such as `chat` or `speech-to-text`, and numbers must be in range.
 
-Set `HOMEPLATE_BIN` to use a specific `homeplate` executable.
+The SDK never uses a shell. It starts `homeplate` directly with an argument list.
+
+Set `HOMEPLATE_BIN` to use a specific `homeplate` executable, or `HOMEPLATE_PYTHON` to a Python
+that has Home Plate installed. On Windows, `.cmd` and `.bat` files are refused, because Windows
+runs them through cmd.exe, which reads the arguments again. Point it at `homeplate.exe` instead.
 
 Nothing about the machine is sent anywhere. MIT licensed.

@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Optional
 
 from .hardware import nvidia_used_bytes
-from .util import MB, USER_AGENT, free_port, is_windows
+from .util import MB, USER_AGENT, check_argv, free_port, is_windows
 
 BUF_RE = re.compile(r"(CUDA\d+|Metal|ROCm\d*|Vulkan\d*|CPU|CUDA_Host)[\w ]*?\s(model|KV|compute|RS|output)\s+buffer size\s*=\s*([\d.]+)\s*MiB", re.I)
 OFFLOAD_RE = re.compile(r"offloaded (\d+)/(\d+) layers to GPU")
@@ -97,9 +97,14 @@ class LlamaServer:
     def start(self, timeout: float = 300.0) -> bool:
         self.vram_before = nvidia_used_bytes(self.gpu_index)
         flags = 0x08000000 if is_windows() else 0
+        try:
+            argv = check_argv(self.args())
+        except ValueError as e:
+            self.error = str(e)
+            return False
         log = open(self.log_path, "w", encoding="utf-8", errors="replace")
         t0 = time.time()
-        self.proc = subprocess.Popen(self.args(), stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
+        self.proc = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
         while time.time() - t0 < timeout:
             if self.proc.poll() is not None:
                 self.error = self._tail_error() or f"llama-server exited with code {self.proc.returncode}"
@@ -276,6 +281,10 @@ def run_sd_cli(binary: str, model: dict, recipe: dict, width: int, height: int, 
         args += ["-M", "vid_gen", "--video-frames", str(frames)]
     args += recipe.get("extra_args", []) + ["-v"]
     flags = 0x08000000 if is_windows() else 0
+    try:
+        check_argv(args)
+    except ValueError as e:
+        return {"ok": False, "error": str(e)}
     before = nvidia_used_bytes(gpu_index)
     t0 = time.time()
     with VramSampler(gpu_index) as vs:

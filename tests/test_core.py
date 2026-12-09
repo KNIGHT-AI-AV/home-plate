@@ -526,3 +526,66 @@ class CatalogNameTests(unittest.TestCase):
               "gpus": [{"name": "X", "backend": "cuda", "vram_total_bytes": 24 * GB, "vram_free_bytes": 22 * GB}]}
         self.assertEqual(catalog.match(m, cat)["id"], "z-image-turbo")
         self.assertEqual(plan_model(m, "text-to-image", hw, cat)["quality"]["catalog_id"], "z-image-turbo")
+
+
+class LaunchSafetyTests(unittest.TestCase):
+    """Nothing Home Plate starts goes through a shell, and Windows batch files are refused."""
+
+    def test_check_argv_refuses_batch_files_on_windows(self):
+        from homeplate import util
+        with mock.patch.object(util, "is_windows", return_value=True):
+            for exe in ("C:/x/llama-server.cmd", "C:/x/tool.BAT", '"C:/x/run.bat"'):
+                with self.assertRaises(ValueError):
+                    util.check_argv([exe, "-m", "model&calc.gguf"])
+            self.assertEqual(util.check_argv(["C:/x/llama-server.exe", "-m", "a&b.gguf"])[0], "C:/x/llama-server.exe")
+            code, _, err = util.run(["C:/x/llama-server.cmd", "--version"])
+            self.assertEqual(code, -1)
+            self.assertIn("refusing", err)
+            with mock.patch.object(util.shutil, "which", return_value="C:/bin/llama-server.CMD"):
+                self.assertIsNone(util.which(["llama-server"]))
+        with mock.patch.object(util, "is_windows", return_value=False):
+            self.assertEqual(util.check_argv(["/usr/bin/run.cmd"])[0], "/usr/bin/run.cmd")
+        with self.assertRaises(ValueError):
+            util.check_argv([])
+
+    def test_no_shell_anywhere_in_the_python_package(self):
+        src = Path(__file__).resolve().parents[1] / "src" / "homeplate"
+        for f in src.rglob("*.py"):
+            text = f.read_text(encoding="utf-8")
+            self.assertNotIn("shell=True", text, f.name)
+            self.assertNotIn("os.system(", text, f.name)
+            self.assertNotIn("os.popen(", text, f.name)
+
+    def test_ensure_model_refuses_a_batch_server_and_bad_arguments(self):
+        import homeplate
+        from homeplate import util
+        win = {"model": "m", "verdict": "verified", "launch": {"base_url": "http://127.0.0.1:1/v1", "model": "m",
+                                                              "command": ["C:/x/server.bat", "--port", "0"]}}
+        with mock.patch("homeplate.pick.pick", return_value={"winner": win}), \
+                mock.patch.object(util, "is_windows", return_value=True), \
+                mock.patch.object(homeplate.subprocess, "Popen") as popen:
+            ep = homeplate.ensure_model("chat", start=True)
+        self.assertFalse(ep.ok)
+        self.assertIn("refusing", ep.reason)
+        popen.assert_not_called()
+        for kwargs in ({"port": "80&calc"}, {"port": 70000}, {"budget_s": float("inf")}, {"budget_s": True}):
+            with self.assertRaises(ValueError):
+                homeplate.ensure_model("chat", **kwargs)
+        with self.assertRaises(ValueError):
+            homeplate.ensure_model(["chat"])
+
+    def test_mcp_tool_numbers_are_checked_before_anything_runs(self):
+        from homeplate import mcp_server
+        with mock.patch("homeplate.pick.pick") as pick:
+            for args in ({"task": "chat", "top": "2&calc"}, {"task": "chat", "top": 0}, {"task": "chat", "top": 2.5},
+                         {"task": "chat", "budget_s": float("inf")}, {"task": "chat", "budget_s": "nan"},
+                         {"task": "chat", "budget_s": True}, {"task": ["chat"]}, {"task": "x" * 500}):
+                with self.assertRaises(ValueError, msg=str(args)):
+                    mcp_server.call_tool("pick", args)
+            pick.assert_not_called()
+            reply = mcp_server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                       "params": {"name": "pick", "arguments": {"task": "chat", "top": "2&calc"}}})
+            self.assertTrue(reply["result"]["isError"])
+            pick.assert_not_called()
+        with self.assertRaises(ValueError):
+            mcp_server.call_tool("best_for_task", {"task": "chat", "vram_gb": "1e400"})

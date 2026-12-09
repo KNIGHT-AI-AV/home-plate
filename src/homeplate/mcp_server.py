@@ -73,7 +73,37 @@ def tier_hardware(vram_gb: float = 0, ram_gb: float = 16, apple: bool = False) -
             "ram": {"total_bytes": int(ram_gb * 1024 ** 3), "available_bytes": int(ram_gb * 0.6 * 1024 ** 3)}, "gpus": gpus, "notes": []}
 
 
+def _num(a: dict, key: str, default: float, lo: float, hi: float, integer: bool = False) -> float:
+    """A tool argument as a finite number inside [lo, hi]; anything else is a clear error."""
+    v = a.get(key, default)
+    if v is None:
+        v = default
+    if isinstance(v, bool) or not isinstance(v, (int, float, str)):
+        raise ValueError(f"{key} must be a number from {lo:g} to {hi:g}")
+    try:
+        n = float(v)
+    except ValueError:
+        raise ValueError(f"{key} must be a number from {lo:g} to {hi:g}") from None
+    if not (lo <= n <= hi) or (integer and not n.is_integer()):
+        raise ValueError(f"{key} must be {'a whole number' if integer else 'a number'} from {lo:g} to {hi:g}")
+    return int(n) if integer else n
+
+
+def _text(a: dict, key: str, required: bool = True, limit: int = 200) -> str:
+    v = a.get(key)
+    if v is None and not required:
+        return None
+    if not isinstance(v, str) or not v.strip() or len(v) > limit:
+        raise ValueError(f"{key} must be a non-empty string of at most {limit} characters")
+    return v
+
+
 def call_tool(name: str, a: dict) -> object:
+    if not isinstance(a, dict):
+        raise ValueError("arguments must be an object")
+    for key in ("task", "model", "mode"):
+        if key in a:
+            _text(a, key, required=False)
     if name == "detect":
         from .pick import scan
         s = scan()
@@ -84,22 +114,23 @@ def call_tool(name: str, a: dict) -> object:
         return s
     if name == "pick":
         from .pick import pick
-        r = pick(a["task"], stop_after=2 if a.get("mode") == "logic" else 3, top_n=int(a.get("top", 2)), budget_s=float(a.get("budget_s", 45)))
+        r = pick(_text(a, "task"), stop_after=2 if a.get("mode") == "logic" else 3, top_n=_num(a, "top", 2, 1, 10, integer=True),
+                 budget_s=_num(a, "budget_s", 45, 5, 3600))
         return _slim_pick(r)
     if name == "best_for_task":
         from . import catalog
         from .logic import suggest_downloads
         from .tasks import resolve
-        hw = tier_hardware(float(a.get("vram_gb") or 0), float(a.get("ram_gb") or 16), bool(a.get("apple")))
+        hw = tier_hardware(_num(a, "vram_gb", 0, 0, 1024), _num(a, "ram_gb", 16, 1, 4096), a.get("apple") is True)
         return {"task": resolve(a["task"]), "tier": {k: a.get(k) for k in ("vram_gb", "ram_gb", "apple")},
                 "estimates_only": True,
-                "models": suggest_downloads(resolve(a["task"]), hw, catalog.load(), set(), limit=int(a.get("limit", 5)))}
+                "models": suggest_downloads(resolve(a["task"]), hw, catalog.load(), set(), limit=_num(a, "limit", 5, 1, 50, integer=True))}
     if name == "measure":
         from .pick import check
         return _slim_plan(check(a["model"], a.get("task")))
     if name == "install":
         from .install import get
-        r = get(a["task"], yes=True, dry_run=not a.get("confirm"))
+        r = get(_text(a, "task"), yes=True, dry_run=a.get("confirm") is not True)
         if r.get("winner"):
             r["winner"] = _slim_plan(r["winner"])
         for att in r.get("attempts", []):
@@ -142,6 +173,8 @@ def handle(msg: dict):
                 "content": [{"type": "text", "text": json.dumps(res, default=str)}], "isError": False}}
         except KeyError as e:
             return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": f"unknown tool or argument: {e}"}], "isError": True}}
+        except ValueError as e:  # bad input from the caller: say what was wrong, no stack trace
+            return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": f"invalid argument: {e}"}], "isError": True}}
         except Exception as e:  # noqa: BLE001
             traceback.print_exc(file=sys.stderr)
             return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": f"{type(e).__name__}: {e}"}], "isError": True}}

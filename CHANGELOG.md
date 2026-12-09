@@ -19,3 +19,8 @@ First release.
 - Website with the best open models by task and machine class, a results view for `--open`, and an
   optional in-browser graphics check. No analytics, no cookies and no trackers.
 - Builds are not code-signed. Checksums for every file are in `SHA256SUMS`.
+- No command runs through a shell. The JavaScript and Python interfaces and the MCP tools check
+  task names and numbers before anything starts, and Windows `.cmd` and `.bat` files are refused.
+- A thinking model that runs out of room before answering the quality question counts as not
+  checked rather than failed, a wrong answer gets one second question, and a failed candidate no
+  longer ends the search.

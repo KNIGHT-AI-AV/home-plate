@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 
 from . import __version__
-from .util import USER_AGENT, config_value, which
+from .util import USER_AGENT, check_argv, config_value, which
 
 DEFAULT_SOURCE = "homeplate"
 DEFAULT_RELEASES = "https://homeplate-app.pages.dev/download"
@@ -77,5 +77,5 @@ def self_update(dry_run: bool = False) -> dict:
         cmd = [sys.executable, "-m", "pip", "install", "--upgrade", source]
     if dry_run:
         return {"ok": True, "message": "would run: " + " ".join(cmd), "command": cmd}
-    rc = subprocess.call(cmd)
+    rc = subprocess.call(check_argv(cmd))
     return {"ok": rc == 0, "message": f"{' '.join(cmd)} exited with {rc}", "command": cmd}

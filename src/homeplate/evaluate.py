@@ -30,7 +30,7 @@ from .hardware import nvidia_used_bytes, primary_gpu
 from .logic import RUNTIME_OVERHEAD, SWEEP_CAP, score_plan
 from .runtimes.media import RECIPES, sd_cli_binary
 from .runtimes.text import llama_server_binary, ollama_base
-from .util import GB, MB, home_dir, http_ok, is_mac, is_windows, run
+from .util import GB, MB, check_argv, home_dir, http_ok, is_mac, is_windows, run
 
 DEFAULT_BUDGET_S = 45.0
 WEATHER_TOOL = {"type": "function", "function": {
@@ -584,6 +584,10 @@ def run_stt(model: dict, audio: str, runs: int, python: str, timeout: float = 30
             quant = "int8"
         cfg.update({"model_name": name, "quant": quant})
     flags = 0x08000000 if is_windows() else 0
+    try:
+        check_argv([python])
+    except ValueError as e:
+        return {"ok": False, "error": str(e)}
     with VramSampler() as vs:
         before = nvidia_used_bytes()
         try:

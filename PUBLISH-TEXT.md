@@ -16,6 +16,7 @@ not the markup or code. If wording changes after cleaning, clean it again.
 | `AGENTS.md` | Notes for coding agents |
 | `skills/home-plate/SKILL.md` | Agent skill file |
 | `sdk/js/README.md` | JavaScript package readme |
+| `sdk/js/index.d.ts`, `sdk/js/index.js` | Doc comments and error messages shown to developers |
 | `examples/python/pick_and_chat.py` | Docstring and printed messages |
 | `examples/js/pick-and-chat.mjs` | Comments and printed messages |
 | `LICENSE` | MIT (standard text, no cleaning needed) |

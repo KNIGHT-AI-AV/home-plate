@@ -83,7 +83,7 @@ def which(names: Iterable[str], extra_dirs: Iterable[str] = ()) -> Optional[str]
     """First executable found on PATH or in extra_dirs."""
     for name in names:
         hit = shutil.which(name)
-        if hit:
+        if hit and not (is_windows() and hit.lower().endswith(BATCH_SUFFIXES)):
             return hit
     for d in extra_dirs:
         for name in names:
@@ -94,8 +94,26 @@ def which(names: Iterable[str], extra_dirs: Iterable[str] = ()) -> Optional[str]
     return None
 
 
+BATCH_SUFFIXES = (".bat", ".cmd")
+
+
+def check_argv(cmd: list) -> list:
+    """Refuse to start a .bat or .cmd file on Windows. CreateProcess hands those to cmd.exe, which
+    parses the arguments again, so a file or model name holding & or | could run a command. Every
+    process Home Plate starts goes through here; none of them uses a shell. Returns cmd unchanged."""
+    if not cmd or not all(isinstance(c, str) for c in cmd):
+        raise ValueError("a command must be a non-empty list of strings")
+    if is_windows() and cmd[0].strip().strip('"').lower().endswith(BATCH_SUFFIXES):
+        raise ValueError(f"refusing to run {cmd[0]}: .bat and .cmd files are run by cmd.exe; use the .exe instead")
+    return cmd
+
+
 def run(cmd: list, timeout: float = 10.0, env: Optional[dict] = None) -> tuple:
     """Run a command; return (returncode, stdout, stderr). Never raises for a missing binary."""
+    try:
+        check_argv(cmd)
+    except ValueError as e:
+        return -1, "", str(e)
     kwargs: dict = {}
     if is_windows():
         kwargs["creationflags"] = 0x08000000  # CREATE_NO_WINDOW

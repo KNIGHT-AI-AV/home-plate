@@ -9,7 +9,7 @@ import sys
 import webbrowser
 
 from . import __version__
-from .util import GB, config_path, eprint, load_config, save_config
+from .util import GB, check_argv, config_path, eprint, load_config, save_config
 
 
 def _out(args, data, human) -> int:
@@ -152,6 +152,11 @@ def cmd_serve(args) -> int:
     if args.port:
         cmd[cmd.index("--port") + 1] = str(args.port)
     eprint(f"base_url {hint.get('base_url')}  model {hint.get('model')}")
+    try:
+        check_argv(cmd)
+    except ValueError as e:
+        eprint(str(e))
+        return 1
     eprint("running: " + " ".join(cmd))
     return subprocess.call(cmd)
 
