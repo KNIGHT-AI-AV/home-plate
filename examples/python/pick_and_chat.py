@@ -1,6 +1,6 @@
 """Example: an app that uses the best local model for chat if this machine has one, and falls back if not.
 
-    pip install homeplate        (or: uv tool install homeplate)
+    (install Home Plate first: https://homeplate-app.pages.dev/install)
     python pick_and_chat.py "Write a haiku about home plate"
 
 Standard library only. The model runs on this computer; nothing is sent anywhere.

@@ -51,3 +51,13 @@ cd sdk/js && npm test                           # JavaScript package
 
 After changing the catalog or the fit rules, regenerate the site fixture with
 `python site/tests/gen_py_fixture.py` so the site and the client stay in agreement.
+
+Release files:
+
+```
+python scripts/build_release.py      # dist/: wheel, sdist, homeplate.pyz, homeplate-js.tgz, installers, SHA256SUMS
+python scripts/stage_site.py         # copies them into the site: installers at the root, the rest under /download/
+```
+
+Home Plate is not published on PyPI or npm. The installers and `homeplate self-update` download the
+latest wheel from the site's /download/ folder and check it against SHA256SUMS before installing.

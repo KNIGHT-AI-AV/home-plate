@@ -34,7 +34,43 @@ def ollama_base() -> str:
 
 def ollama_models_dir() -> Path:
     d = os.environ.get("OLLAMA_MODELS")
-    return Path(d) if d else Path.home() / ".ollama" / "models"
+    if d:
+        return Path(d)
+    home = Path.home() / ".ollama" / "models"
+    # Ollama's Linux installer runs it as its own "ollama" user, whose store is here.
+    service = Path("/usr/share/ollama/.ollama/models")
+    if not home.is_dir() and not is_windows() and not is_mac() and (service / "manifests").is_dir():
+        return service
+    return home
+
+
+def _summary_from_api(meta: dict, size_bytes: Optional[int]) -> Optional[dict]:
+    """GGUF facts from Ollama's /api/show model_info, for models whose files Home Plate cannot read.
+    The metadata keys are the GGUF header's own; tensor sizes are not in the answer, so the weight
+    size is the model's total size and experts cannot be placed separately."""
+    if not meta or not size_bytes or not meta.get("general.architecture"):
+        return None
+    s = gguf.summarize({"meta": meta, "tensors": [], "file_bytes": size_bytes})
+    s.pop("chat_template", None)
+    s.update({"params": meta.get("general.parameter_count"), "experts": None, "expert_layer_bytes": None,
+              "from_api": True})
+    return s
+
+
+def _ollama_api_item(name: str, info: dict, base: str) -> dict:
+    caps = info.get("capabilities") or []
+    item = {"id": f"ollama:{name}", "runtime": "ollama", "name": name, "format": "gguf", "problems": [],
+            "kind": "embedding" if "embedding" in caps and "completion" not in caps else "text",
+            "caps_declared": {"tools": "tools" in caps, "thinking": "thinking" in caps,
+                              "vision": "vision" in caps, "embedding": "embedding" in caps},
+            "params_override": {}, "size_bytes": info.get("size_bytes"), "api_only": True, "status": "ok",
+            "source": {"api": base, "digest": info.get("digest")}}
+    s = _summary_from_api(info.get("model_info") or {}, info.get("size_bytes"))
+    if s:
+        item["gguf"] = s
+        if s["kind"] == "embedding":
+            item["kind"] = "embedding"
+    return item
 
 
 def _ollama_binary() -> Optional[str]:
@@ -135,6 +171,7 @@ def detect_ollama() -> dict:
                     show = http_json(base + "/api/show", {"model": m["name"]}, timeout=15)
                     info["capabilities"] = show.get("capabilities")
                     info["details"] = show.get("details")
+                    info["model_info"] = show.get("model_info")
                 except Exception:
                     pass
                 api_models[m["name"]] = info
@@ -147,13 +184,23 @@ def detect_ollama() -> dict:
         version = mv.group(1) if mv else None
     store = ollama_models_dir()
     models = ollama_store_models(store)
+    matched = set()
     for m in models:
-        api = api_models.get(m["name"]) or api_models.get(m["name"].replace(":latest", ""))
+        key = m["name"] if m["name"] in api_models else m["name"].replace(":latest", "")
+        api = api_models.get(key)
+        if api:
+            matched.add(key)
         if api and api.get("capabilities"):
             caps = api["capabilities"]
             m["caps_declared"].update({"tools": "tools" in caps, "thinking": "thinking" in caps,
                                        "vision": "vision" in caps, "embedding": "embedding" in caps})
     notes = []
+    api_only = [_ollama_api_item(n, info, base) for n, info in api_models.items() if n not in matched]
+    if api_only:
+        models += api_only
+        notes.append(f"{len(api_only)} model(s) are listed by Ollama but their files are not readable here "
+                     f"({store}); their memory needs come from Ollama's model details instead of the file. "
+                     "Set OLLAMA_MODELS to Ollama's model folder for exact figures.")
     if models and not binary and not running:
         notes.append("Ollama's model store is present but the Ollama app is not installed or not running. "
                      "Its GGUF weights can still be run with llama.cpp, read-only.")
@@ -200,7 +247,7 @@ def detect_llamacpp(gguf_items: list, ollama_models: list) -> dict:
         models.append(item)
     # Ollama's GGUF blobs are runnable by llama.cpp directly; offer them without copying.
     for om in ollama_models:
-        if om["status"] == "ok" and om.get("gguf") and om["kind"] in ("text", "embedding"):
+        if om["status"] == "ok" and om.get("path") and om.get("gguf") and om["kind"] in ("text", "embedding"):
             item = dict(om)
             item = {**om, "id": f"llamacpp:ollama-store/{om['name']}", "runtime": "llamacpp",
                     "via": "ollama-store", "caps_declared": dict(om["caps_declared"])}

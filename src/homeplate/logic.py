@@ -124,7 +124,7 @@ def plan_text(model: dict, task: str, hw: dict, cat: dict, headroom: int = DEFAU
         plan["verdict"] = "ruled_out"
         reasons.append("its chat template has no tool-calling section, so tool calls cannot come back")
         return plan
-    if "vision" in needs and not model.get("projector"):
+    if "vision" in needs and not (model.get("projector") or (model.get("api_only") and caps.get("vision"))):
         plan["verdict"] = "ruled_out"
         reasons.append("no vision projector (mmproj) next to the weights")
         return plan

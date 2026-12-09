@@ -15,8 +15,8 @@ locally; nothing about the machine is sent anywhere.
 homeplate --version
 ```
 
-If missing: `uv tool install homeplate` or `pipx install homeplate` (Python 3.9+). Ask before
-installing anything on someone's machine.
+If missing, the installers are at https://homeplate-app.pages.dev/install (Python 3.9+). Home Plate
+is not on PyPI or npm. Ask before installing anything on someone's machine.
 
 ## Pick a model
 

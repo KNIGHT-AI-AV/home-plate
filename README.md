@@ -46,6 +46,10 @@ Home Plate pick: Chat and writing (chat)
 
 Real output from a Windows PC with an RTX 3090 while other apps held 14 GB of its memory. Paths are shortened.
 
+![homeplate pick on an Apple M3 Mac with 8 GB of memory](docs/images/pick-mac.png)
+
+The same command on an Apple M3 Mac with 8 GB of memory and one small model in Ollama.
+
 
 ## Install
 
@@ -61,12 +65,21 @@ macOS and Linux:
 curl -fsSL https://homeplate-app.pages.dev/install.sh | sh
 ```
 
-Or with a Python package tool: `uv tool install homeplate` or `pipx install homeplate`.
+![Installing on a fresh Ubuntu 24.04 system that has no pip](docs/images/install-linux.png)
 
-Home Plate needs Python 3.9 or newer and nothing else. The installers use uv or pipx if you have
-them and pip otherwise. When none of those can install it (a stock Linux system often has no pip),
-the macOS and Linux installer puts Home Plate in `~/.local/bin` as one self-contained file instead,
-after checking it against the published SHA-256. The installers need no administrator rights and
+On a fresh Ubuntu 24.04 system with no pip, the installer checks the download and puts in the
+single-file build. Paths are shortened.
+
+Every release file, with its SHA-256, is on the [download page](https://homeplate-app.pages.dev/download/)
+and attached to each GitHub release: the Python wheel for `uv tool install`, `pipx install` or
+`pip install`, a single `homeplate.pyz` file you can run with `python homeplate.pyz`, and the
+JavaScript package. Home Plate is not published on PyPI or npm, so install it from there.
+
+Home Plate needs Python 3.9 or newer and nothing else. The installers download the latest wheel,
+check it against the published SHA-256, then install it with uv or pipx if you have them and pip
+otherwise. When none of those can install it (a stock Linux system often has no pip),
+the macOS and Linux installer puts Home Plate in `~/.local/bin` as one self-contained file instead.
+The installers need no administrator rights and
 change no system settings. Release builds are not code-signed; each release lists SHA-256 checksums
 for every file.
 
@@ -237,9 +250,11 @@ The matching environment variables (for example `HOMEPLATE_MODEL_DIRS`) override
 
 ## Limits
 
-- It has been tested end to end on Windows 10 with an NVIDIA card. The Linux installer, scan and
-  catalog planning were tested on Ubuntu 24.04 without a GPU. The macOS (Metal), AMD (ROCm) and
-  Linux GPU paths have unit tests but have not yet run on real machines.
+- It has been tested end to end on Windows 10 with an NVIDIA card. On an Apple M3 Mac, the
+  installer, scan and a measured pick through Ollama were tested; image models, speech models and
+  llama.cpp were not. The Linux installer, scan and catalog planning were tested on Ubuntu 24.04
+  without a GPU. The AMD (ROCm) and Linux GPU paths have unit tests but have not yet run on real
+  machines.
 - Speed from the fast check is rough (see above). Context limits and picks matched the full
   measurement in every case tested.
 - Quality scores are estimates from the catalog, adjusted by public benchmark ranks. The quality

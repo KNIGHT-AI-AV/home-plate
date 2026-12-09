@@ -14,3 +14,7 @@ runs/
 backend/wrangler.deploy.toml
 backend/.wrangler/
 node_modules/
+site/public/install.ps1
+site/public/install.sh
+site/public/download/*
+!site/public/download/index.html

@@ -8,7 +8,8 @@ not the markup or code. If wording changes after cleaning, clean it again.
 
 | File | What |
 |---|---|
-| `README.md` | Main readme (repository and package page) |
+| `README.md` | Main readme (repository and package page), including the alt text and captions of the two terminal screenshots |
+| `docs/images/pick-mac.png`, `docs/images/install-linux.png` | Terminal screenshots: real program output, not wording to clean; checked for no local paths, user names or internal model names |
 | `CHANGELOG.md` | Release notes for 0.1.0 |
 | `docs/LINEAGE.md` | Where the project comes from |
 | `docs/catalog-schema.md` | Catalog format |
@@ -37,6 +38,9 @@ not the markup or code. If wording changes after cleaning, clean it again.
 | `agents.html` | For apps and agents |
 | `accuracy.html` | Fast check against full measurement |
 | `install.html` | Install, first run, update and remove |
+| `download/index.html` | Download page: release files, checking a download, using a file directly |
+| `js/download.js` | File descriptions and status messages on the download page |
+| `js/codeblocks.js` | Copy buttons on code blocks (text comes from `buttons.js`) |
 | `llms.txt` | Plain-text summary for language models |
 | `js/app.js` | Task labels, machine estimate text, list messages, button reasons, check results |
 | `js/tiers.js` | Machine class names, verdict words, fit reasons |
@@ -62,6 +66,7 @@ not the markup or code. If wording changes after cleaning, clean it again.
 | `tasks.py` | Task labels |
 | `selfupdate.py` | Update messages |
 | `__init__.py` | Library docstrings and `Endpoint.reason` strings |
+| `runtimes/*.py`, `hardware.py`, `engines.py`, `files.py` and the rest | Notes and reasons printed by `scan` and `pick` (every module under `src/homeplate/` is cleaned) |
 | `sdk/js/index.js` | Error and `reason` strings |
 
 ## Installers
@@ -82,3 +87,10 @@ not the markup or code. If wording changes after cleaning, clean it again.
 
 `tests/`, `site/tests/`, `backend/test/`, `scripts/`, the build output in `dist/`, and code
 comments (except in the two example files) are internal.
+
+## How the cleaning was done (v0.1.0)
+
+Every visible string in the files above was sent through aitextclean.com in batches, one line per
+string, with markup, code, URLs, escapes and asterisks replaced by inert placeholders first, then
+written back by exact position. The cleaner changed no wording; its only changes were to markup (a
+leading `#` in CSS selectors and in the validation report's headings), which was kept as written.

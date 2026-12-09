@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Home Plate</title>
+<meta name="description" content="Every Home Plate release file with its SHA-256 checksum.">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v10l-7 8-7-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home Plate</a>
+  <nav><a href="/best">Best models</a><a href="/agents">For apps and agents</a><a href="/accuracy">Accuracy</a><a href="/install">Install</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <h1>Download</h1>
+    <p>Every file in the current release, with its SHA-256. The one-line installers on the <a href="/install">Install page</a> download the right file and check it for you.</p>
+  </div>
+  <section>
+    <h2 id="release-title">Current release</h2>
+    <div class="scroll"><table id="files"><thead><tr><th>File</th><th>What it is</th><th>SHA-256</th></tr></thead><tbody></tbody></table></div>
+    <p class="small muted" id="files-note">Loading the file list...</p>
+    <noscript><p class="small">The full list with checksums is in <a href="/download/SHA256SUMS">SHA256SUMS</a>.</p></noscript>
+  </section>
+  <section>
+    <h2>Check a download</h2>
+    <p>Work out the file's SHA-256 and compare it with the line for that file in <a href="/download/SHA256SUMS">SHA256SUMS</a>. They must match exactly.</p>
+<pre><code>Get-FileHash .\homeplate.pyz -Algorithm SHA256    # Windows PowerShell
+shasum -a 256 homeplate.pyz                       # macOS
+sha256sum homeplate.pyz                           # Linux</code></pre>
+    <p class="small muted">Release builds are not code-signed. Home Plate is not published on PyPI or npm, so install it from this page or with the installers.</p>
+  </section>
+  <section>
+    <h2>Use a file directly</h2>
+<pre><code>python homeplate.pyz scan                                        # the single file, no install
+uv tool install ./homeplate-0.1.0-py3-none-any.whl                # or: pipx install, or: pip install
+npm install https://homeplate-app.pages.dev/download/homeplate-js.tgz   # the JavaScript package</code></pre>
+    <p class="small muted">Use the wheel name shown in the table above. The JavaScript package runs the <code>homeplate</code> command, so install Home Plate first.</p>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><b>Privacy.</b> This site has no analytics, no cookies and no trackers. Hardware checks run in your browser and are not sent anywhere. The Home Plate app downloads the model catalog and decides on your computer; it never sends your hardware, your models or who you are.</p>
+  <p>Benchmark ranks derived from <a href="https://artificialanalysis.ai">Artificial Analysis</a>. Model files, sizes, hashes and licenses from <a href="https://huggingface.co">Hugging Face</a> and the <a href="https://ollama.com/library">Ollama library</a>. MIT licensed.</p>
+</div></footer>
+<script type="module" src="/js/download.js"></script>
+<script type="module" src="/js/codeblocks.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // Example: use the best local model for chat if this machine has one, and fall back if not.
 //
 //   (install Home Plate first: https://homeplate-app.pages.dev/install)
-//   npm install homeplate
+//   npm install https://homeplate-app.pages.dev/download/homeplate-js.tgz
 //   node pick-and-chat.mjs "Write a haiku about home plate"
 //
 // The model runs on this computer; nothing is sent anywhere.

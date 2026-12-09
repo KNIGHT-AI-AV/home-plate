@@ -4,6 +4,12 @@ Ask Home Plate which local AI model runs best on this machine for a task, and ge
 OpenAI-compatible endpoint for it. This package calls the `homeplate` command line, so install
 Home Plate first: https://homeplate-app.pages.dev/install
 
+It is not published on npm. Install it from the release file:
+
+```
+npm install https://homeplate-app.pages.dev/download/homeplate-js.tgz
+```
+
 ```js
 import { pickModel, ensureModel } from "homeplate";
 

@@ -158,3 +158,13 @@ test("buttons: a gray button carries its reason and loses it when enabled", asyn
   assert.ok(!attrs.has("aria-disabled"));
   assert.ok(cls.has("hidden"));
 });
+
+test("download page lists only real checksum lines, installers first", async () => {
+  const { parseSums, describe } = await import("../public/js/download.js");
+  const h = "a".repeat(64);
+  const text = ["<html>", `${h}  homeplate.pyz`, `${h}  install.sh`, `${h} *homeplate-0.1.0-py3-none-any.whl`, "not a line", `${h}  ../evil`].join("\n");
+  assert.deepEqual(parseSums(text).map((r) => r[1]), ["install.sh", "homeplate-0.1.0-py3-none-any.whl", "homeplate.pyz"]);
+  assert.deepEqual(parseSums("<!doctype html><title>Home Plate</title>"), []);
+  assert.match(describe("homeplate-0.1.0-py3-none-any.whl"), /Python package/);
+  assert.equal(describe("SHA256SUMS"), "");
+});

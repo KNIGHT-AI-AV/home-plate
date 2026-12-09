@@ -6,6 +6,7 @@ Outputs:
   homeplate-<version>-py3-none-any.whl   pip, uv and pipx install this (all operating systems)
   homeplate-<version>.tar.gz             source distribution
   homeplate.pyz                          single file: `python homeplate.pyz scan` (Python 3.9+, any OS)
+  homeplate-js.tgz                       the JavaScript package: `npm install <url of this file>`
   install.ps1, install.sh                one-line installers
   SHA256SUMS, version.json               checksums and the version `self-update` compares against
 
@@ -50,8 +51,26 @@ def build_pyz(ver: str) -> Path:
         shutil.copytree(ROOT / "src" / "homeplate", stage / "homeplate",
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         (stage / "__main__.py").write_text("import sys\nfrom homeplate.cli import main\nsys.exit(main())\n", encoding="utf-8")
+        shutil.copy2(ROOT / "LICENSE", stage / "LICENSE")  # MIT: the notice travels with every copy
         out = DIST / "homeplate.pyz"
         zipapp.create_archive(stage, out, interpreter="/usr/bin/env python3", compressed=True)
+    return out
+
+
+def build_js(ver: str) -> Path:
+    """npm pack of sdk/js, under a stable name so install instructions never go stale."""
+    pkg = json.loads((ROOT / "sdk" / "js" / "package.json").read_text(encoding="utf-8"))
+    if pkg["version"] != ver:
+        raise SystemExit(f"sdk/js/package.json is {pkg['version']}, the Python package is {ver}")
+    npm = shutil.which("npm")
+    if not npm:
+        raise SystemExit("npm is needed to pack the JavaScript package")
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run([npm, "pack", "--silent", "--pack-destination", t], cwd=ROOT / "sdk" / "js", check=True,
+                       stdout=subprocess.DEVNULL)
+        packed = next(Path(t).glob("*.tgz"))
+        out = DIST / "homeplate-js.tgz"
+        shutil.move(str(packed), out)
     return out
 
 
@@ -70,6 +89,7 @@ def main() -> int:
     DIST.mkdir()
     build_packages()
     build_pyz(ver)
+    build_js(ver)
     for name in ("install.ps1", "install.sh"):
         shutil.copy2(ROOT / "install" / name, DIST / name)
     files = sorted(p for p in DIST.iterdir() if p.is_file() and not p.name.startswith("."))
@@ -77,7 +97,7 @@ def main() -> int:
     (DIST / "SHA256SUMS").write_text(sums, encoding="utf-8", newline="\n")
     wheel = next(p.name for p in files if p.suffix == ".whl")
     (DIST / "version.json").write_text(json.dumps({"version": ver, "wheel": wheel, "pyz": "homeplate.pyz",
-                                                   "signed": False}, indent=1) + "\n", encoding="utf-8", newline="\n")
+                                                   "js": "homeplate-js.tgz", "signed": False}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(sums, end="")
     print(f"built {len(files)} files for {ver} in {DIST}")
     return 0

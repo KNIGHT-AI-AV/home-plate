@@ -37,6 +37,7 @@ The catalog is downloaded with a plain GET. Hardware, model lists and identity a
 
 ## Links
 
-- Install: https://homeplate-app.pages.dev/install
+- Install: https://homeplate-app.pages.dev/install (not on PyPI or npm)
+- Release files with SHA-256: https://homeplate-app.pages.dev/download/
 - For apps and agents: https://homeplate-app.pages.dev/agents
 - Best models by task and machine: https://homeplate-app.pages.dev/best

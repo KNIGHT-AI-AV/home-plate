@@ -16,7 +16,7 @@
 <main class="wrap">
   <div class="hero">
     <h1>Install</h1>
-    <p>Home Plate is a small Python program with no required dependencies. The installer uses <code>uv</code> or <code>pipx</code> if you have them, and plain <code>pip</code> otherwise. On macOS and Linux, when none of those can install it, it puts Home Plate in <code>~/.local/bin</code> as one self-contained file, checked against the published SHA-256.</p>
+    <p>Home Plate is a small Python program with no required dependencies. The installer downloads the latest release, checks it against the published SHA-256, then installs it with <code>uv</code> or <code>pipx</code> if you have them, and plain <code>pip</code> otherwise. On macOS and Linux, when none of those can install it, it puts Home Plate in <code>~/.local/bin</code> as one self-contained file.</p>
   </div>
   <section>
     <h2>Windows (PowerShell)</h2>
@@ -24,9 +24,9 @@
     <p class="small muted">Home Plate is not code-signed. The installer only installs the Python package and does not change system settings.</p>
     <h2>macOS and Linux</h2>
 <pre><code>curl -fsSL https://homeplate-app.pages.dev/install.sh | sh</code></pre>
-    <h2>With a Python package tool</h2>
-<pre><code>uv tool install homeplate      # or: pipx install homeplate</code></pre>
-    <p class="small muted">Needs Python 3.9 or newer. To read a script before running it, download it first and open it in a text editor. Every release file is listed with its SHA-256 in <a href="/download/SHA256SUMS">SHA256SUMS</a>.</p>
+    <h2>Without the installer</h2>
+    <p>The <a href="/download/">download page</a> has every release file with its SHA-256: the Python wheel for <code>uv tool install</code>, <code>pipx install</code> or <code>pip install</code>, and a single <code>homeplate.pyz</code> file you can run with Python. Home Plate is not published on PyPI or npm.</p>
+    <p class="small muted">Needs Python 3.9 or newer. To read a script before running it, download it first and open it in a text editor.</p>
   </section>
   <section>
     <h2>First run</h2>

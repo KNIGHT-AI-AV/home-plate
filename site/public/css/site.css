@@ -119,6 +119,7 @@ button.is-done { color: var(--green); border-color: var(--green); }
 table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
 th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
+code.hash { word-break: break-all; font-size: 0.8rem; }
 .scroll { overflow-x: auto; }
 .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.88rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }

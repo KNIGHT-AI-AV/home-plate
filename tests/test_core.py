@@ -461,10 +461,6 @@ class CliTests(unittest.TestCase):
             self.assertTrue(any("whisper" in e["id"] for e in json.loads(out.stdout)))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class PickRobustnessTests(unittest.TestCase):
     def test_quality_check_retries_and_separates_no_answer_from_wrong(self):
         from homeplate.evaluate import quality_check
@@ -589,3 +585,126 @@ class LaunchSafetyTests(unittest.TestCase):
             pick.assert_not_called()
         with self.assertRaises(ValueError):
             mcp_server.call_tool("best_for_task", {"task": "chat", "vram_gb": "1e400"})
+
+
+class SelfUpdateTests(unittest.TestCase):
+    """With no source configured, self-update installs only a wheel that matches SHA256SUMS."""
+
+    def release(self, wheel_bytes=b"wheel", listed=None, version="9.9.9"):
+        d = Path(tempfile.mkdtemp())
+        name = "homeplate-9.9.9-py3-none-any.whl"
+        (d / name).write_bytes(wheel_bytes)
+        h = listed or hashlib.sha256(wheel_bytes).hexdigest()
+        (d / "SHA256SUMS").write_text(f"{h}  {name}\n", encoding="utf-8")
+        (d / "version.json").write_text(json.dumps({"version": version, "wheel": name}), encoding="utf-8")
+        return d, name
+
+    def run_update(self, folder, kind="pip", dry_run=False):
+        from homeplate import selfupdate
+        env = {"HOMEPLATE_RELEASES_URL": folder.as_uri(), "HOMEPLATE_SOURCE": ""}
+        seen = {}
+
+        def fake_call(cmd):
+            seen["cmd"] = cmd
+            seen["existed"] = os.path.isfile(cmd[-1])
+            seen["bytes"] = Path(cmd[-1]).read_bytes() if seen["existed"] else None
+            return 0
+        with mock.patch.dict(os.environ, env), mock.patch.object(selfupdate, "install_kind", return_value=kind), \
+                mock.patch.object(selfupdate.subprocess, "call", side_effect=fake_call):
+            res = selfupdate.self_update(dry_run=dry_run)
+        return res, seen
+
+    def test_installs_the_checked_wheel_and_cleans_up(self):
+        folder, name = self.release()
+        res, seen = self.run_update(folder)
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(seen["existed"])
+        self.assertEqual(seen["bytes"], b"wheel")
+        self.assertTrue(seen["cmd"][-1].endswith(name))
+        self.assertIn("install", seen["cmd"])
+        self.assertFalse(os.path.exists(seen["cmd"][-1]), "the downloaded wheel is removed afterwards")
+
+    def test_tampered_wheel_is_refused_and_nothing_runs(self):
+        folder, _ = self.release(listed="0" * 64)
+        res, seen = self.run_update(folder)
+        self.assertFalse(res["ok"])
+        self.assertIn("does not match", res["message"])
+        self.assertNotIn("cmd", seen)
+
+    def test_up_to_date_and_bad_release_lists(self):
+        folder, _ = self.release(version="0.0.1")
+        res, seen = self.run_update(folder)
+        self.assertTrue(res["ok"])
+        self.assertIn("already up to date", res["message"])
+        self.assertNotIn("cmd", seen)
+        (folder / "version.json").write_text('{"version": "9.9.9", "wheel": "../evil.whl"}', encoding="utf-8")
+        res, seen = self.run_update(folder)
+        self.assertFalse(res["ok"])
+        self.assertNotIn("cmd", seen)
+        (folder / "version.json").write_text("<html>not found</html>", encoding="utf-8")
+        res, seen = self.run_update(folder)
+        self.assertFalse(res["ok"])
+        self.assertNotIn("cmd", seen)
+
+    def test_dry_run_downloads_nothing(self):
+        folder, _ = self.release()
+        res, seen = self.run_update(folder, dry_run=True)
+        self.assertTrue(res["ok"])
+        self.assertIn("would update", res["message"])
+        self.assertNotIn("cmd", seen)
+
+
+class OllamaApiOnlyTests(unittest.TestCase):
+    """Models Ollama lists but whose files are not readable (a Linux service install, say) still show up."""
+
+    SHOW = {"capabilities": ["completion", "tools", "thinking"],
+            "details": {"parameter_size": "2.0B", "quantization_level": "Q4_K_M"},
+            "model_info": {"general.architecture": "qwen3", "general.file_type": 15, "general.parameter_count": 2031739904,
+                           "qwen3.block_count": 28, "qwen3.context_length": 40960, "qwen3.embedding_length": 2048,
+                           "qwen3.attention.head_count": 16, "qwen3.attention.head_count_kv": 8,
+                           "qwen3.attention.key_length": 128, "qwen3.attention.value_length": 128}}
+
+    def fake_json(self, url, body=None, timeout=None):
+        if url.endswith("/api/version"):
+            return {"version": "0.40.21"}
+        if url.endswith("/api/tags"):
+            return {"models": [{"name": "qwen3:1.7b", "size": 1359293444, "digest": "8f68"}]}
+        if url.endswith("/api/show"):
+            return self.SHOW
+        return {"models": []}
+
+    def test_api_only_model_is_listed_and_planned(self):
+        from homeplate.logic import plan_text
+        from homeplate.runtimes import text
+        empty = tempfile.mkdtemp()
+        with mock.patch.dict(os.environ, {"OLLAMA_MODELS": empty}), mock.patch.object(text, "http_ok", return_value=True), \
+                mock.patch.object(text, "http_json", side_effect=self.fake_json):
+            res = text.detect_ollama()
+        self.assertEqual(len(res["models"]), 1)
+        m = res["models"][0]
+        self.assertTrue(m["api_only"])
+        self.assertEqual(m["kind"], "text")
+        self.assertTrue(m["caps_declared"]["tools"])
+        self.assertEqual(m["gguf"]["n_layer"], 28)
+        self.assertEqual(m["gguf"]["kv_bytes_per_token"], 28 * 8 * 256 * 2)
+        self.assertEqual(m["gguf"]["quant"], "Q4_K_M")
+        self.assertTrue(any("not readable" in n for n in res["notes"]))
+        plan = plan_text(m, "chat", mcp_server.tier_hardware(8, 16), catalog._seed())
+        self.assertEqual(plan["verdict"], "fits")
+        # No file, so llama.cpp cannot offer it; only Ollama can run it.
+        self.assertEqual(text.detect_llamacpp([], res["models"])["models"], [])
+
+    def test_store_models_are_not_listed_twice(self):
+        from homeplate.runtimes import text
+        store = {"id": "ollama:qwen3:1.7b", "runtime": "ollama", "name": "qwen3:1.7b", "kind": "text", "problems": [],
+                 "caps_declared": {}, "status": "ok"}
+        with mock.patch.object(text, "ollama_store_models", return_value=[store]), \
+                mock.patch.object(text, "http_ok", return_value=True), mock.patch.object(text, "http_json", side_effect=self.fake_json):
+            res = text.detect_ollama()
+        self.assertEqual([m["name"] for m in res["models"]], ["qwen3:1.7b"])
+        self.assertFalse(res["models"][0].get("api_only"))
+        self.assertEqual(res["notes"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
