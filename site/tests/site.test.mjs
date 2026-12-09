@@ -131,8 +131,7 @@ test("buttons: reduced motion, no dependencies, text for every state, 44 px targ
   assert.ok(rm.length > 0, "reduced-motion block exists");
   assert.match(rm, /animation: none !important/);
   assert.match(rm, /transition: none !important/);
-  // Retro brand (2026-12-09): motion is stepped like a 12 fps broadcast, never eased.
-  assert.match(css, /\.switch \.knob[^}]*transition: transform [0-9.]+s steps\(\d+/, "switch knob uses stepped motion");
+  assert.match(css, /\.switch \.knob[^}]*cubic-bezier\(0\.34, 1\.56/, "switch knob uses an overshoot spring");
   for (const sel of ["\.chip", "button\.ghost", "select"]) assert.match(css, new RegExp(`${sel} \{[^}]*min-height: 44px`), sel);
   const js = readFileSync(path.join(pub, "js/buttons.js"), "utf8");
   assert.doesNotMatch(js, /^import /m, "buttons.js has no imports");
