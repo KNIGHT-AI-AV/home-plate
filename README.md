@@ -10,9 +10,42 @@ Website: https://homeplate-app.pages.dev
 
 ```
 $ homeplate pick --task chat
+
+Home Plate pick: Chat and writing (chat)
+
+  machine  NVIDIA GeForce RTX 3090, 8.8 GB usable: 9.8 GB free of 24.0 GB on NVIDIA GeForce RTX 3090 right now (other apps hold 14.2 GB), minus 1.0 GB headroom
+  stages   scan > logic > fast check
+
+  PICK     qwen3:4b  [runs well (measured)]
+           - fits fully on the GPU: needs 4.0 GB at 8K context; you have 8.8 GB usable
+           - largest context that fits: about 41K tokens (estimate)
+           - measured 119.4 tokens/s (warm, run 1 discarded)
+           - largest safe context: 41K tokens (solved from the real KV size)
+  use it   http://127.0.0.1:8080/v1  model=qwen3:4b
+           llama-server -m "<qwen3:4b weight file>" -c 32768 -ngl 999 --host 127.0.0.1 --port 8080 -np 1
+
+  Also considered
+    Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf: runs well (measured), 2.0 tok/s measured
+    Qwen3-4B-Instruct-2507-Q8_0.gguf: should run (estimate), ~102.5 tok/s est.
+    qwen3:4b-instruct-2507-q4_K_M: should run (estimate), ~147.0 tok/s est.
+    qwen3:1.7b: should run (estimate), ~203.4 tok/s est.
+
+  Ruled out (no test needed)
+    translategemma:4b: special-purpose model (translation, guard, embedding or similar), not a general assistant
+
+  Could install (estimates)
+    Qwen3.5 9B  6.1 GB, apache-2.0, should run (estimate)
+    Gemma 4 12B  6.9 GB, apache-2.0, should run (estimate)
+    Qwen3 VL 8B Instruct  5.8 GB, apache-2.0, should run (estimate)
+    Ministral 3 8B  5.6 GB, apache-2.0, should run (estimate)
+    Qwen3.5 4B  4.2 GB, apache-2.0, should run (estimate)
+    install the best one:  homeplate get --task chat
+
+  done in 277.9 s
 ```
 
-<!-- EXAMPLE-OUTPUT -->
+Real output from a Windows PC with an RTX 3090 while other apps held 14 GB of its memory. Paths are shortened.
+
 
 ## Install
 

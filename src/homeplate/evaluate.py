@@ -428,9 +428,9 @@ def fast_image(model: dict, plan: dict, hw: dict, budget_s: float = 90.0) -> dic
     est = extrapolate_image(runs, d, down)
     m.update(est)
     plan["verdict"] = "verified"
-    how = (f"a 3-step run at {d['width']}x{d['height']}" if at_target else
-           f"two small samples ({IMAGE_PROBES[0][0]}px and {IMAGE_PROBES[1][0]}px) scaled to {d['width']}x{d['height']}")
-    plan["reasons"].append(f"{how}, {d['steps']} steps: about {est['est_seconds_first_image']} s for the first image (includes loading "
+    how = (f"measured with a short 3-step run at {d['width']}x{d['height']}" if at_target else
+           f"measured with two small samples ({IMAGE_PROBES[0][0]}px and {IMAGE_PROBES[1][0]}px)")
+    plan["reasons"].append(f"{how}; at {d['width']}x{d['height']} with {d['steps']} steps: about {est['est_seconds_first_image']} s for the first image (includes loading "
                            f"{est['est_load_seconds']} s), {est['est_seconds_per_image']} s for each one after, "
                            f"{est['est_peak_vram_gb']} GB peak GPU memory")
     if est.get("est_peak_vram_gb") and plan["estimated"].get("budget_bytes") and est["est_peak_vram_gb"] * GB > plan["estimated"]["budget_bytes"]:
