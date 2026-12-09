@@ -1,0 +1,11 @@
+{
+ "hw": {
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "vram": 24.0,
+  "usable": 15.8,
+  "ram": 31.9,
+  "os": "Windows 10"
+ },
+ "note": "Real scan of the development machine (RTX 3090). Measured on it: Qwen3-4B-Instruct-2507 Q8_0 ran fully on the GPU at 89K context, 85.7 tokens/s.",
+ "fragment": "XY9Pa4NAEMW_yjDnddloxNVbpVS8lKb0HwQJNo5GMLtl142UkO_eSXNqL3OYN-83753xhMVK4GHB4ozDV8ACH9_q-_oOKnqwbk_w_PIBicoVCjy59ohFvJZKYPDt50RsTqUW-CskK5kLtJ4Z76Pp7OJhpfDCKhbbLbYDmZkpm4VMEq3LqDZ-dmE_R3Gqsmijd0oOQ-ivj8iN_UgdCp0rrYVOZSY4Zj_OHvowTd9gDcwHgurpFRvxDy51FGflH6ILE3U7G_jGsP82uIYh6jxw8hiqUsDROmJue4Nfu_EaekeETXP5AQ"
+}

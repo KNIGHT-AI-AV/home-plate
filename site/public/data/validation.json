@@ -1,0 +1,215 @@
+{
+ "machine": "NVIDIA GeForce RTX 3090, 31.9 GB RAM, Windows",
+ "generated_at": "2026-12-09T05:07:02Z",
+ "rows": [
+  {
+   "model": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "metric": "Expert layers kept on CPU to fit",
+   "fast": 8,
+   "full": 7,
+   "error_pct": null,
+   "agree": false
+  },
+  {
+   "model": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "metric": "Speed (tokens per second)",
+   "fast": 17.6,
+   "full": 29.2,
+   "error_pct": -39.7,
+   "agree": null
+  },
+  {
+   "model": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "metric": "Tool calls and answers passed",
+   "fast": "1/1 tool, 1/1 answer",
+   "full": "3/3 tool, 5/5 answers",
+   "error_pct": null,
+   "agree": true
+  },
+  {
+   "model": "Qwen3-4B-Instruct-2507-Q8_0.gguf",
+   "metric": "Largest context fully on GPU (tokens)",
+   "fast": 90112,
+   "full": 90112,
+   "error_pct": 0.0,
+   "agree": true
+  },
+  {
+   "model": "Qwen3-4B-Instruct-2507-Q8_0.gguf",
+   "metric": "Speed (tokens per second)",
+   "fast": 95.3,
+   "full": 72.7,
+   "error_pct": 31.1,
+   "agree": null
+  },
+  {
+   "model": "Qwen3-4B-Instruct-2507-Q8_0.gguf",
+   "metric": "Tool calls and answers passed",
+   "fast": "1/1 tool, 1/1 answer",
+   "full": "3/3 tool, 5/5 answers",
+   "error_pct": null,
+   "agree": true
+  },
+  {
+   "model": "qwen3:4b-instruct-2507-q4_K_M",
+   "metric": "Largest context fully on GPU (tokens)",
+   "fast": 103424,
+   "full": 103424,
+   "error_pct": 0.0,
+   "agree": true
+  },
+  {
+   "model": "qwen3:4b-instruct-2507-q4_K_M",
+   "metric": "Speed (tokens per second)",
+   "fast": 118.4,
+   "full": 108.7,
+   "error_pct": 8.9,
+   "agree": null
+  },
+  {
+   "model": "qwen3:4b-instruct-2507-q4_K_M",
+   "metric": "Tool calls and answers passed",
+   "fast": "1/1 tool, 1/1 answer",
+   "full": "3/3 tool, 5/5 answers",
+   "error_pct": null,
+   "agree": true
+  },
+  {
+   "model": "qwen3:1.7b",
+   "metric": "Largest context fully on GPU (tokens)",
+   "fast": 40960,
+   "full": 40960,
+   "error_pct": 0.0,
+   "agree": true
+  },
+  {
+   "model": "qwen3:1.7b",
+   "metric": "Speed (tokens per second)",
+   "fast": 226.3,
+   "full": 208.2,
+   "error_pct": 8.7,
+   "agree": null
+  },
+  {
+   "model": "qwen3:1.7b",
+   "metric": "Tool calls and answers passed",
+   "fast": "1/1 tool, 1/1 answer",
+   "full": "3/3 tool, 4/5 answers",
+   "error_pct": null,
+   "agree": true
+  },
+  {
+   "model": "qwen3:4b",
+   "metric": "Largest context fully on GPU (tokens)",
+   "fast": 99328,
+   "full": 99328,
+   "error_pct": 0.0,
+   "agree": true
+  },
+  {
+   "model": "qwen3:4b",
+   "metric": "Speed (tokens per second)",
+   "fast": 132.8,
+   "full": 125.4,
+   "error_pct": 5.9,
+   "agree": null
+  },
+  {
+   "model": "qwen3:4b",
+   "metric": "Tool calls and answers passed",
+   "fast": "1/1 tool, 1/1 answer",
+   "full": "3/3 tool, 4/5 answers",
+   "error_pct": null,
+   "agree": true
+  },
+  {
+   "model": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "metric": "Pick for chat",
+   "fast": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "full": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "error_pct": null,
+   "agree": true
+  },
+  {
+   "model": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "metric": "Pick for agent",
+   "fast": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "full": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+   "error_pct": null,
+   "agree": true
+  },
+  {
+   "model": "Systran/faster-whisper-large-v3",
+   "metric": "Speed (times real time, CPU)",
+   "fast": 0.1,
+   "full": 0.5,
+   "error_pct": -80.0,
+   "agree": null
+  },
+  {
+   "model": "Systran/faster-whisper-large-v3",
+   "metric": "Word error rate",
+   "fast": 0.0,
+   "full": 0.0,
+   "error_pct": null,
+   "agree": null
+  },
+  {
+   "model": "Systran/faster-whisper-small.en",
+   "metric": "Speed (times real time, CPU)",
+   "fast": 1.3,
+   "full": 2.4,
+   "error_pct": -45.8,
+   "agree": null
+  },
+  {
+   "model": "Systran/faster-whisper-small.en",
+   "metric": "Word error rate",
+   "fast": 0.0,
+   "full": 0.019,
+   "error_pct": null,
+   "agree": null
+  },
+  {
+   "model": "Systran/faster-whisper-tiny",
+   "metric": "Speed (times real time, CPU)",
+   "fast": 5.6,
+   "full": 11.8,
+   "error_pct": -52.5,
+   "agree": null
+  },
+  {
+   "model": "Systran/faster-whisper-tiny",
+   "metric": "Word error rate",
+   "fast": 0.0,
+   "full": 0.019,
+   "error_pct": null,
+   "agree": null
+  },
+  {
+   "model": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+   "metric": "Speed (times real time, CPU)",
+   "fast": 6.7,
+   "full": 4.5,
+   "error_pct": 48.9,
+   "agree": null
+  },
+  {
+   "model": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+   "metric": "Word error rate",
+   "fast": 0.0,
+   "full": 0.019,
+   "error_pct": null,
+   "agree": null
+  },
+  {
+   "model": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+   "metric": "Pick for speech-to-text",
+   "fast": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+   "full": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+   "error_pct": null,
+   "agree": true
+  }
+ ],
+ "summary": "The fast check chose the same model as the full measurement in 3 of 3 task picks, and found the same largest context in 4 of 4 models. Its speed figure was within 10% for 3 of 5 text models; treat fast-check speeds as rough. Speech was tested on the CPU only; there the short clip's speed was off by up to 80% either way, but the pick did not change."
+}

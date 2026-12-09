@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+node_modules/
+.wrangler/
+backend/.dev.vars
+*.part
+runs/
+.homeplate-local/
+.work/
+backend/wrangler.deploy.toml
+backend/.wrangler/
+node_modules/

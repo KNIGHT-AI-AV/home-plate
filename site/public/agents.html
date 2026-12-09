@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Plate for apps and agents</title>
+<meta name="description" content="Call Home Plate from your app or agent to pick and start the best local model at runtime: CLI JSON, Python, JavaScript and an MCP server.">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v10l-7 8-7-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home Plate</a>
+  <nav><a href="/best">Best models</a><a href="/agents" aria-current="page">For apps and agents</a><a href="/accuracy">Accuracy</a><a href="/install">Install</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <h1>Pick the local model at runtime, from your app or agent.</h1>
+    <p>Your users have different machines. Instead of shipping one hard-coded model, ask Home Plate which one runs best on this computer, and get back an endpoint you can call.</p>
+  </div>
+  <section>
+    <h2>Command line, JSON out</h2>
+<pre><code>homeplate pick --task agent --json                    # scan, rule out, measure, rank
+homeplate pick --task chat --stop-after logic --json  # no model loads, under a second
+homeplate get --task embeddings --yes                 # install the best fit, verified by hash
+homeplate serve --task agent                          # start it, print an OpenAI-compatible URL</code></pre>
+  </section>
+  <section>
+    <h2>Python</h2>
+<pre><code>import homeplate
+
+with homeplate.ensure_model("agent", install=True) as ep:
+    if ep.ok:
+        print(ep.base_url, ep.model)     # OpenAI-compatible endpoint on localhost
+    else:
+        print("fall back:", ep.reason)   # never raises for "nothing suitable"
+
+best = homeplate.pick_model("chat", mode="logic")   # estimate only, no loading</code></pre>
+  </section>
+  <section>
+    <h2>JavaScript and TypeScript</h2>
+<pre><code>import { pickModel, ensureModel } from "homeplate";
+
+const ep = await ensureModel({ task: "agent", install: false });
+if (ep.ok) {
+  // ep.baseUrl and ep.model work with any OpenAI-compatible client
+} else {
+  console.log("fall back:", ep.reason);
+}
+await ep.stop();</code></pre>
+    <p class="small muted">The JavaScript package runs the <code>homeplate</code> command underneath, so Home Plate must be installed on the machine.</p>
+  </section>
+  <section>
+    <h2>MCP server</h2>
+    <p>Any MCP client can use Home Plate as tools: <code>detect</code>, <code>pick</code>, <code>best_for_task</code>, <code>measure</code>, <code>install</code>, <code>catalog_search</code> and <code>validate</code>.</p>
+<pre><code>{
+  "mcpServers": {
+    "homeplate": { "command": "homeplate", "args": ["mcp"] }
+  }
+}</code></pre>
+    <p class="small muted"><code>install</code> only downloads when called with <code>confirm: true</code>. Without it, it returns what it would do.</p>
+  </section>
+  <section>
+    <h2>For coding agents</h2>
+    <p>A plain-text summary for language models is at <a href="/llms.txt">/llms.txt</a>. The repository also ships a skill file and an <code>AGENTS.md</code> section that tell an agent when to call Home Plate and how to read its answers.</p>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><b>Privacy.</b> This site has no analytics, no cookies and no trackers. Hardware checks run in your browser and are not sent anywhere. The Home Plate app downloads the model catalog and decides on your computer; it never sends your hardware, your models or who you are.</p>
+  <p>Benchmark ranks derived from <a href="https://artificialanalysis.ai">Artificial Analysis</a>. Model files, sizes, hashes and licenses from <a href="https://huggingface.co">Hugging Face</a> and the <a href="https://ollama.com/library">Ollama library</a>. MIT licensed.</p>
+</div></footer>
+<script type="module" src="/js/codeblocks.js"></script>
+</body>
+</html>

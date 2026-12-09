@@ -1,0 +1,21 @@
+name = "homeplate-catalog"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+# Hourly: each run either refreshes up to 25 stale sources or publishes a new snapshot.
+[triggers]
+crons = ["23 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homeplate-catalog"
+database_id = "REPLACE_WITH_D1_ID"
+
+[observability]
+enabled = false
+
+# Secrets (set with `wrangler secret put`, never committed):
+#   AA_API_KEY   Artificial Analysis API key (optional; without it the catalog has no benchmark ranks)
+#   ADMIN_TOKEN  random token for POST /admin/run (optional)

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Plate: the local AI model that actually runs on your computer</title>
+<meta name="description" content="Pick a task. Home Plate checks your hardware, rules out what will not fit, measures the rest and installs the best open model for it.">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v10l-7 8-7-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home Plate</a>
+  <nav><a href="/best">Best models</a><a href="/agents">For apps and agents</a><a href="/accuracy">Accuracy</a><a href="/install">Install</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>The local AI model that actually runs well on your computer.</h1>
+    <p>Pick what you want to do. Home Plate reads your hardware, rules out what will not fit, measures the rest for real, and installs the best open model for the job.</p>
+  </div>
+
+  <section id="your-results" class="hidden" aria-live="polite">
+    <div class="step">Your results</div>
+    <h2>Measured on your machine</h2>
+    <p class="muted small" id="rr-hw"></p>
+    <div class="results" id="rr-list"></div>
+    <p class="small muted">These results came in the link itself, after the # sign. Browsers never send that part to a server, so they stay on this device.</p>
+  </section>
+
+  <section>
+    <div class="step">Step 1</div>
+    <h2>What do you want to do?</h2>
+    <div class="groups" id="tasks"></div>
+  </section>
+
+  <section>
+    <div class="step">Step 2</div>
+    <h2>Your machine</h2>
+    <div class="machine">
+      <div><span class="tag">Estimate</span> <span id="est-text">Checking what this browser reveals...</span></div>
+      <label>Closest match:
+        <select id="tier"></select>
+      </label>
+      <div class="small muted" id="bench-area">
+        <div class="btn-line">
+          <button class="ghost" id="bench-btn" type="button">Check my machine</button>
+          <span class="reason hidden" id="bench-reason"></span>
+        </div>
+        Optional. Runs a short graphics test in this tab for about 3 seconds. Downloads nothing and sends nothing.
+        <div id="bench-out" aria-live="polite"></div>
+      </div>
+      <div class="small muted">For real numbers instead of an estimate, run <code>homeplate scan --open</code> after installing. It measures your machine and opens this page with the results.</div>
+    </div>
+  </section>
+
+  <section id="pick">
+    <div class="step">Step 3</div>
+    <h2 id="pick-title">Best open models for this</h2>
+    <div class="toolbar">
+      <button class="switch" id="show-big" type="button" aria-labelledby="show-big-label"><span class="knob"></span></button>
+      <span id="show-big-label" class="small">Show models too big for this machine</span>
+    </div>
+    <div class="legend">
+      <span><i class="dot green"></i>should run well</span>
+      <span><i class="dot yellow"></i>runs, but slower</span>
+      <span><i class="dot red"></i>too big</span>
+      <span><i class="dot"></i>manual setup</span>
+    </div>
+    <p class="small muted">Estimates from file sizes and your machine's class. Home Plate then measures the real speed and memory on your computer before it picks.</p>
+    <div class="results" id="list"></div>
+    <h3>Install the best one for your machine</h3>
+    <div class="cmd"><span id="cmd">homeplate get --task chat</span><button class="ghost" id="copy" type="button">Copy</button></div>
+    <p class="reason hidden" id="copy-reason"></p>
+    <span class="sr-only" id="copy-status" aria-live="polite"></span>
+    <p class="small muted" id="data-note"></p>
+  </section>
+
+  <section>
+    <h2>How it decides</h2>
+    <ol>
+      <li><b>Scan.</b> Reads your CPU, memory, graphics card, and the models and runtimes already installed (Ollama, llama.cpp, LM Studio, MLX, ComfyUI and others).</li>
+      <li><b>Rule out.</b> Works out memory for each model, including the context window and the graphics driver's own overhead, and drops what cannot fit or cannot do the task (for example, no tool calling for agent work).</li>
+      <li><b>Measure.</b> Loads each remaining candidate briefly: real memory use, real speed (the first run is discarded), one tool call, one small quality check. About 30 to 60 seconds each.</li>
+      <li><b>Pick and install.</b> Ranks by task with the reasons shown, and marks what was measured and what was estimated. Downloads come only from Hugging Face or the Ollama library, and every file's hash is checked against the published one.</li>
+    </ol>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Privacy.</b> This site has no analytics, no cookies and no trackers. Hardware checks run in your browser and are not sent anywhere. The Home Plate app downloads the model catalog and decides on your computer; it never sends your hardware, your models or who you are.</p>
+  <p>Benchmark ranks derived from <a href="https://artificialanalysis.ai">Artificial Analysis</a>. Model files, sizes, hashes and licenses from <a href="https://huggingface.co">Hugging Face</a> and the <a href="https://ollama.com/library">Ollama library</a>. MIT licensed.</p>
+</div></footer>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

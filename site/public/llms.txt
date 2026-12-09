@@ -1,0 +1,42 @@
+# Home Plate
+
+> Home Plate finds the local AI model that actually runs well on a given computer. It scans the hardware and installed models, rules out what cannot fit or cannot do the task, measures the rest for real (memory, speed, context, tool calls), and can install the best open-weight model for a task with every file checked against its published SHA-256. It runs on Windows, macOS and Linux, is MIT licensed, and sends nothing about the machine anywhere.
+
+## When to use it
+
+- An app or agent needs a local model and does not know the user's hardware.
+- Someone asks "which local model should I run for X on this machine?"
+- You need an OpenAI-compatible local endpoint for a task, started on demand.
+
+## Commands (all support --json)
+
+- `homeplate scan`: hardware, runtimes and installed models.
+- `homeplate pick --task <task>`: best installed model for a task. Stages: scan, logic (estimates, no loading), measure (about 30 to 60 s per model). Stop early with `--stop-after scan|logic`.
+- `homeplate get --task <task> [--yes] [--dry-run]`: install the best fitting open model, verify hashes, then measure it.
+- `homeplate serve --task <task>`: start the pick and print `base_url` and `model`.
+- `homeplate validate`: compare the fast check with a full measurement.
+- `homeplate catalog search <text>` and `homeplate catalog update`.
+- `homeplate mcp`: MCP server over stdio with tools detect, pick, best_for_task, measure, install, catalog_search, validate.
+
+Tasks: chat, code, agent, embeddings, vision, text-to-image, image-edit, upscale, text-to-video, image-to-video, speech-to-text, text-to-speech, music, 3d.
+
+## Reading results
+
+- `verdict`: verified (measured and passed), fits, fits_offload, fits_partial, cpu_only, ruled_out, failed_probe, failed_to_load, not_runnable.
+- `measured` holds real numbers; `estimated` holds calculations. Prefer measured.
+- `reasons` explains each decision in plain words.
+
+## Libraries
+
+- Python: `homeplate.pick_model(task, mode="logic"|"measure")`, `homeplate.ensure_model(task, install=False)` returns an endpoint with `ok`, `base_url`, `model`, `reason` and `stop()`.
+- JavaScript: `pickModel({ task })` and `ensureModel({ task })` from the `homeplate` package; they call the installed CLI.
+
+## Privacy
+
+The catalog is downloaded with a plain GET. Hardware, model lists and identity are never sent. No telemetry.
+
+## Links
+
+- Install: https://homeplate-app.pages.dev/install
+- For apps and agents: https://homeplate-app.pages.dev/agents
+- Best models by task and machine: https://homeplate-app.pages.dev/best

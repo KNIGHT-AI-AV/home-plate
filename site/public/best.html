@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best open models by task and machine | Home Plate</title>
+<meta name="description" content="The best open-weight local models for each task, for 8, 12, 16 and 24 GB graphics cards, Apple silicon and CPU-only machines.">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v10l-7 8-7-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home Plate</a>
+  <nav><a href="/best" aria-current="page">Best models</a><a href="/agents">For apps and agents</a><a href="/accuracy">Accuracy</a><a href="/install">Install</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <h1>Best open models, by task and machine.</h1>
+    <p>For each task, the strongest open-weight models that should run on each class of machine. Built from the live catalog.</p>
+  </div>
+  <section>
+    <label>Task: <select id="task"></select></label>
+    <div class="legend" style="margin-top:12px">
+      <span><i class="dot green"></i>fits on the GPU</span>
+      <span><i class="dot yellow"></i>runs, partly in system RAM or on the CPU</span>
+      <span><i class="dot"></i>manual setup</span>
+    </div>
+    <div class="scroll" style="margin-top:14px"><table id="grid"><thead></thead><tbody></tbody></table></div>
+    <p class="small muted" id="data-note"></p>
+    <p class="note small">These are estimates from file sizes. Real speed depends on what else is using the graphics card, so Home Plate measures it on your machine before it picks: <code>homeplate pick --task chat</code>.</p>
+  </section>
+  <section>
+    <h2>For reference: top closed models</h2>
+    <p class="small muted">Not downloadable and not ranked against the models above. Listed only to show where the frontier is.</p>
+    <div id="ref" class="small"></div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><b>Privacy.</b> This site has no analytics, no cookies and no trackers. Hardware checks run in your browser and are not sent anywhere. The Home Plate app downloads the model catalog and decides on your computer; it never sends your hardware, your models or who you are.</p>
+  <p>Benchmark ranks derived from <a href="https://artificialanalysis.ai">Artificial Analysis</a>. Model files, sizes, hashes and licenses from <a href="https://huggingface.co">Hugging Face</a> and the <a href="https://ollama.com/library">Ollama library</a>. MIT licensed.</p>
+</div></footer>
+<script type="module" src="/js/best.js"></script>
+</body>
+</html>

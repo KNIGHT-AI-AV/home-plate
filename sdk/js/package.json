@@ -1,0 +1,14 @@
+{
+  "name": "homeplate",
+  "version": "0.1.0",
+  "description": "Pick and start the local AI model that runs best on this machine, from JavaScript. Calls the Home Plate command line.",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "README.md"],
+  "scripts": { "test": "node --test \"test/*.test.mjs\"" },
+  "keywords": ["llm", "local-ai", "ollama", "llama.cpp", "gguf", "model-selection"],
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}

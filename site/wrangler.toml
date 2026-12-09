@@ -1,0 +1,9 @@
+# Cloudflare Pages project for the Home Plate website (static files plus one proxy function).
+name = "homeplate-app"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+# The catalog API Worker, bound by name so its address never appears in this repository.
+[[services]]
+binding = "CATALOG"
+service = "homeplate-catalog"

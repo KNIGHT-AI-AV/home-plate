@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How accurate is Home Plate? | Home Plate</title>
+<meta name="description" content="The fast check Home Plate runs by default, compared with a full, slow measurement on the same machine.">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v10l-7 8-7-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home Plate</a>
+  <nav><a href="/best">Best models</a><a href="/agents">For apps and agents</a><a href="/accuracy" aria-current="page">Accuracy</a><a href="/install">Install</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <h1>Is the fast check right?</h1>
+    <p>By default Home Plate spends 30 to 60 seconds per model. To test that shortcut, <code>homeplate validate</code> also runs the slow, thorough version on the same machine and compares the two.</p>
+  </div>
+  <section>
+    <h2>What the full measurement does</h2>
+    <ul>
+      <li><b>Context:</b> searches for the largest context that loads fully on the GPU, instead of one load and a calculation.</li>
+      <li><b>Speed:</b> five long runs and the median, instead of one short burst.</li>
+      <li><b>Capabilities:</b> three tool-call tests and five quality questions, instead of one each.</li>
+      <li><b>Images:</b> full-size, full-step images, instead of a short sample.</li>
+      <li><b>Speech:</b> a longer clip, three times, instead of one short clip.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Results</h2>
+    <p class="small muted" id="machine"></p>
+    <div class="scroll"><table id="val"><thead></thead><tbody></tbody></table></div>
+    <p class="small muted" id="summary"></p>
+    <p class="note small">Run it on your own machine with <code>homeplate validate</code>. It takes a while, because the point is to be thorough.</p>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><b>Privacy.</b> This site has no analytics, no cookies and no trackers. Hardware checks run in your browser and are not sent anywhere. The Home Plate app downloads the model catalog and decides on your computer; it never sends your hardware, your models or who you are.</p>
+  <p>Benchmark ranks derived from <a href="https://artificialanalysis.ai">Artificial Analysis</a>. Model files, sizes, hashes and licenses from <a href="https://huggingface.co">Hugging Face</a> and the <a href="https://ollama.com/library">Ollama library</a>. MIT licensed.</p>
+</div></footer>
+<script type="module" src="/js/accuracy.js"></script>
+</body>
+</html>

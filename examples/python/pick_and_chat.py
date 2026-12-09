@@ -1,0 +1,35 @@
+"""Example: an app that uses the best local model for chat if this machine has one, and falls back if not.
+
+    pip install homeplate        (or: uv tool install homeplate)
+    python pick_and_chat.py "Write a haiku about home plate"
+
+Standard library only. The model runs on this computer; nothing is sent anywhere.
+"""
+import json
+import sys
+import urllib.request
+
+import homeplate
+
+
+def chat(base_url: str, model: str, prompt: str) -> str:
+    body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 200}).encode()
+    req = urllib.request.Request(f"{base_url}/chat/completions", body, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        return json.loads(r.read())["choices"][0]["message"]["content"]
+
+
+def main() -> int:
+    prompt = " ".join(sys.argv[1:]) or "Say hello in five words."
+    # Pick the best installed chat model (a short real check), and start its server if it needs one.
+    with homeplate.ensure_model("chat", start=True) as ep:
+        if not ep.ok:
+            print(f"No local model ({ep.reason}). This is where your app would use its usual service.")
+            return 1
+        print(f"Using {ep.model} at {ep.base_url}", file=sys.stderr)
+        print(chat(ep.base_url, ep.model, prompt))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
