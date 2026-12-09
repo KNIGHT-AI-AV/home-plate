@@ -31,8 +31,15 @@ curl -fsSL https://homeplate-app.pages.dev/install.sh | sh
 Or with a Python package tool: `uv tool install homeplate` or `pipx install homeplate`.
 
 Home Plate needs Python 3.9 or newer and nothing else. The installers use uv or pipx if you have
-them and pip otherwise, need no administrator rights, and change no system settings. Release builds
-are not code-signed; each release lists SHA-256 checksums for every file.
+them and pip otherwise. When none of those can install it (a stock Linux system often has no pip),
+the macOS and Linux installer puts Home Plate in `~/.local/bin` as one self-contained file instead,
+after checking it against the published SHA-256. The installers need no administrator rights and
+change no system settings. Release builds are not code-signed; each release lists SHA-256 checksums
+for every file.
+
+To uninstall, run `uv tool uninstall homeplate`, `pipx uninstall homeplate` or
+`pip uninstall homeplate`, or delete `~/.local/bin/homeplate` if you have the single-file install.
+Settings, the catalog copy and saved results are in the `.homeplate` folder in your home folder.
 
 To run models, Home Plate uses what you already have: Ollama, llama.cpp, LM Studio or MLX for text;
 stable-diffusion.cpp, ComfyUI or diffusers for images; faster-whisper, whisper.cpp or onnx-asr for
@@ -197,8 +204,9 @@ The matching environment variables (for example `HOMEPLATE_MODEL_DIRS`) override
 
 ## Limits
 
-- It has been tested end to end on Windows 10 with an NVIDIA card. The macOS (Metal), AMD (ROCm)
-  and Linux paths have unit tests but have not yet run on real machines.
+- It has been tested end to end on Windows 10 with an NVIDIA card. The Linux installer, scan and
+  catalog planning were tested on Ubuntu 24.04 without a GPU. The macOS (Metal), AMD (ROCm) and
+  Linux GPU paths have unit tests but have not yet run on real machines.
 - Speed from the fast check is rough (see above). Context limits and picks matched the full
   measurement in every case tested.
 - Quality scores are estimates from the catalog, adjusted by public benchmark ranks. The quality

@@ -16,7 +16,7 @@
 <main class="wrap">
   <div class="hero">
     <h1>Install</h1>
-    <p>Home Plate is a small Python program with no required dependencies. The installer uses <code>uv</code> or <code>pipx</code> if you have them, and plain <code>pip</code> otherwise.</p>
+    <p>Home Plate is a small Python program with no required dependencies. The installer uses <code>uv</code> or <code>pipx</code> if you have them, and plain <code>pip</code> otherwise. On macOS and Linux, when none of those can install it, it puts Home Plate in <code>~/.local/bin</code> as one self-contained file, checked against the published SHA-256.</p>
   </div>
   <section>
     <h2>Windows (PowerShell)</h2>
@@ -39,7 +39,8 @@ homeplate scan --open            # see your results on this site</code></pre>
   <section>
     <h2>Update and remove</h2>
 <pre><code>homeplate self-update
-uv tool uninstall homeplate      # or: pipx uninstall homeplate, or: pip uninstall homeplate</code></pre>
+uv tool uninstall homeplate      # or: pipx uninstall homeplate, or: pip uninstall homeplate
+rm ~/.local/bin/homeplate        # the single-file install on macOS and Linux</code></pre>
     <p class="small muted">Models you installed with Home Plate stay where they are (<code>homeplate config show</code> prints the folder). Delete that folder to remove them.</p>
   </section>
 </main>

@@ -23,7 +23,12 @@ DEFAULT_RELEASES = "https://homeplate-app.pages.dev/download"
 
 def install_kind() -> str:
     exe = os.path.normcase(sys.executable)
-    if sys.argv and sys.argv[0].endswith(".pyz"):
+    argv0 = sys.argv[0] if sys.argv else ""
+    if argv0.endswith(".pyz"):
+        return "pyz"
+    # The no-pip installer puts the zipapp at ~/.local/bin/homeplate, with no .pyz suffix: this
+    # module then lives inside the file being run.
+    if argv0 and os.path.isfile(argv0) and os.path.abspath(__file__).startswith(os.path.abspath(argv0) + os.sep):
         return "pyz"
     if "pipx" in exe:
         return "pipx"
@@ -67,6 +72,8 @@ def self_update(dry_run: bool = False) -> dict:
         target = Path(sys.argv[0]).resolve()
         tmp = target.with_suffix(".new")
         tmp.write_bytes(data)
+        if os.name != "nt":
+            os.chmod(tmp, target.stat().st_mode)  # keep it executable when it is run directly
         os.replace(tmp, target)
         return {"ok": True, "message": f"updated to {latest['version']}"}
     if kind == "uv" and which(["uv"]):

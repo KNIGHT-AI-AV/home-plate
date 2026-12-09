@@ -20,10 +20,14 @@ try {
   const r = await fetch(`${ep.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ model: ep.model, messages: [{ role: "user", content: prompt }], max_tokens: 200 }),
+    // Leave room: a model that thinks before answering spends part of max_tokens on that.
+    body: JSON.stringify({ model: ep.model, messages: [{ role: "user", content: prompt }], max_tokens: 1024 }),
   });
-  const data = await r.json();
-  console.log(data.choices[0].message.content);
+  const choice = (await r.json()).choices[0];
+  const text = (choice.message.content || "").trim();
+  console.log(text || (choice.finish_reason === "length"
+    ? "(the model used its whole reply length thinking; ask again with a larger max_tokens)"
+    : "(the model returned an empty reply)"));
 } finally {
   await ep.stop();
 }

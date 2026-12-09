@@ -13,10 +13,15 @@ import homeplate
 
 
 def chat(base_url: str, model: str, prompt: str) -> str:
-    body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 200}).encode()
+    # Leave room: a model that thinks before answering spends part of max_tokens on that.
+    body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 1024}).encode()
     req = urllib.request.Request(f"{base_url}/chat/completions", body, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        return json.loads(r.read())["choices"][0]["message"]["content"]
+    with urllib.request.urlopen(req, timeout=600) as r:
+        choice = json.loads(r.read())["choices"][0]
+    text = (choice["message"].get("content") or "").strip()
+    if not text and choice.get("finish_reason") == "length":
+        return "(the model used its whole reply length thinking; ask again with a larger max_tokens)"
+    return text
 
 
 def main() -> int:
